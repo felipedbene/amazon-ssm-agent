@@ -25,13 +25,13 @@ func InheritSize(pty, tty *os.File) error {
 
 // Setsize resizes t to s.
 func Setsize(t *os.File, ws *Winsize) error {
-	return windowRectCall(ws, t.Fd(), syscall.TIOCSWINSZ)
+	return windowRectCall(ws, t, syscall.TIOCSWINSZ)
 }
 
 // GetsizeFull returns the full terminal size description.
 func GetsizeFull(t *os.File) (size *Winsize, err error) {
 	var ws Winsize
-	err = windowRectCall(&ws, t.Fd(), syscall.TIOCGWINSZ)
+	err = windowRectCall(&ws, t, syscall.TIOCGWINSZ)
 	return &ws, err
 }
 
@@ -50,15 +50,13 @@ type Winsize struct {
 	Y    uint16 // ws_ypixel: Height in pixels
 }
 
-func windowRectCall(ws *Winsize, fd, a2 uintptr) error {
-	_, _, errno := syscall.Syscall(
-		syscall.SYS_IOCTL,
-		fd,
-		a2,
-		uintptr(unsafe.Pointer(ws)),
-	)
-	if errno != 0 {
-		return syscall.Errno(errno)
-	}
-	return nil
+// windowRectCall goes through the package's per-OS ioctlFile helper rather
+// than a raw syscall.Syscall(SYS_IOCTL, ...). On every OS that already used
+// this file the helper is that same raw syscall on t.Fd() (ioctl.go). Haiku
+// has no raw ioctl trap reachable through syscall.Syscall -- it must go
+// through libroot's ioctl(), which also takes the argument's length -- so it
+// supplies its own helper in ioctl_haiku.go. Later creack/pty releases route
+// Setsize/GetsizeFull through a per-OS ioctl helper the same way.
+func windowRectCall(ws *Winsize, t *os.File, a2 uintptr) error {
+	return ioctlFile(t, a2, unsafe.Pointer(ws), unsafe.Sizeof(*ws))
 }
