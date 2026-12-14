@@ -261,7 +261,12 @@ func (svc *sdkService) UpdateInstanceInformation(
 	switch goOS {
 	case "windows":
 		params.PlatformType = aws.String(ssm.PlatformTypeWindows)
-	case "linux", "freebsd":
+	case "linux", "freebsd", "haiku":
+		// SSM's PlatformType is a closed enum with no Haiku value. DeBeOS
+		// (Haiku arm64) reports PlatformType=Linux so UpdateInstanceInformation
+		// is accepted; the true OS name/version are still reported via the
+		// platform name/version fields. This mirrors the interim native
+		// debeos-ssm-agent, which reports Linux/Haiku for the same reason.
 		params.PlatformType = aws.String(ssm.PlatformTypeLinux)
 	case "darwin":
 		params.PlatformType = aws.String(ssm.PlatformTypeMacOs)

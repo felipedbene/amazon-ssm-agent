@@ -11,8 +11,8 @@
 // either express or implied. See the License for the specific language governing
 // permissions and limitations under the License.
 
-//go:build freebsd || linux || netbsd || openbsd
-// +build freebsd linux netbsd openbsd
+//go:build freebsd || linux || netbsd || openbsd || haiku
+// +build freebsd linux netbsd openbsd haiku
 
 // Package platform contains platform specific utilities.
 package platform
@@ -88,6 +88,15 @@ func getPlatformDetails(log log.T) (name string, version string, err error) {
 	var contentsBytes []byte
 	name = notAvailableMessage
 	version = notAvailableMessage
+
+	// On Haiku (DeBeOS/arm64) there is no /etc/os-release nor lsb_release, and
+	// the generic paths below fall through to os/exec (lsb_release), which is
+	// unsafe on haiku/arm64 (the Go fork's fork+exec path crashes — M5 blocker
+	// B1). Resolve the platform name/version in-process instead (uname(2) via
+	// syscall.Uname, no subprocess).
+	if hn, hv, ok := getHaikuPlatformDetails(); ok {
+		return hn, hv, nil
+	}
 
 	if fileExists(centosReleaseFile) {
 		// CentOS has incomplete information in the osReleaseFile
@@ -287,6 +296,13 @@ func fullyQualifiedDomainName(log log.T) string {
 
 	if hostName, err = os.Hostname(); err != nil {
 		return ""
+	}
+
+	// On Haiku (DeBeOS/arm64) avoid the `hostname --fqdn` subprocess: os/exec
+	// is unstable on haiku/arm64 (M5 blocker B1) and this runs on every health
+	// ping. os.Hostname() (a syscall) is sufficient.
+	if runtime.GOOS == "haiku" {
+		return strings.TrimSpace(hostName)
 	}
 
 	var contentBytes []byte
