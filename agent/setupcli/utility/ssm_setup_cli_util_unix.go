@@ -1,5 +1,5 @@
-//go:build freebsd || linux || netbsd || openbsd || darwin
-// +build freebsd linux netbsd openbsd darwin
+//go:build freebsd || linux || netbsd || openbsd || darwin || haiku
+// +build freebsd linux netbsd openbsd darwin haiku
 
 package utility
 

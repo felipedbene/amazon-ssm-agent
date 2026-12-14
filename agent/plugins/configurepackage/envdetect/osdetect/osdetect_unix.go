@@ -1,5 +1,5 @@
-//go:build freebsd || linux || netbsd || openbsd
-// +build freebsd linux netbsd openbsd
+//go:build freebsd || linux || netbsd || openbsd || haiku
+// +build freebsd linux netbsd openbsd haiku
 
 package osdetect
 

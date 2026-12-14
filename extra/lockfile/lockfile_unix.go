@@ -1,4 +1,4 @@
-// +build darwin dragonfly freebsd linux nacl netbsd openbsd solaris aix
+// +build darwin dragonfly freebsd linux nacl netbsd openbsd solaris aix haiku
 
 package lockfile
 
