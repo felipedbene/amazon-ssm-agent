@@ -1,0 +1,54 @@
+package-attributes:
+	name: ladybird
+	summary: The Ladybird web browser, native Haiku front end
+	description: Ladybird is an independent, standards-first web browser built on the LibWeb engine. This is a native DeBeOS/Haiku arm64 build (git 90998c5d) with a native Haiku front end written against the Be API: browser windows with tabs, a location field, back/forward/reload, JavaScript alert/confirm/prompt panels, and mouse, keyboard and scroll input. Start it from Deskbar > Applications > Ladybird or as 'ladybird'. It does not carry its own icon yet, so Deskbar and Tracker show the generic application icon. Pages render through the full multi-process pipeline (WebContent, Compositor, RequestServer, ImageDecoder, WebWorker) with Skia CPU rasterisation and live HTTPS fetching through RequestServer. DejaVu and Noto Sans CJK are pulled in so Arabic, Hebrew and CJK text has a fallback face. The headless screenshot tool ('ladybird-headless-shot') and a WebDriver server ('ladybird-webdriver') are included. There is no GL/GLES/EGL device on Haiku, so WebGL contexts fail honestly through a no-device ANGLE/EGL backend and pages fall back to CPU raster.
+
+Ladybird's own libraries live under apps/Ladybird/lib and are reached through the binaries' $ORIGIN-relative RPATH; nothing is installed into the shared library directory. Every third-party runtime dependency is a normal package requirement. Five of those needed new pool packages because the engine cannot load against what the repository shipped: icu78 (system icu74 has an incompatible SONAME), libtommath 1.3 (1.2.0 lacks mp_expt_n), libpng16-1.6.53-3 (the APNG build, required through its libpng16_apng capability; earlier revisions export no APNG symbols, which LibImageDecoders requires), simdjson 5.0.2 and ffmpeg7.
+	vendor: DeBeOS
+	packager: DeBeOS <packages@debene.dev>
+	architecture: arm64
+	version: 0~git90998c5d-3
+	copyright: 2018-present the Ladybird developers
+	copyright: 2018-present the SerenityOS developers
+	copyright: 2011-present Google Inc. (Skia)
+	copyright: 2021-present The simdutf authors
+	license: BSD (2-clause)
+	license: BSD (3-clause)
+	license: Apache v2
+	license: SIL Open Font License v1.1
+	provides: ladybird = 0~git90998c5d
+	provides: app:ladybird = 0~git90998c5d
+	provides: cmd:ladybird = 0~git90998c5d
+	provides: cmd:ladybird_headless_shot = 0~git90998c5d
+	provides: cmd:ladybird_webdriver = 0~git90998c5d
+	requires: brotli
+	requires: curl
+	requires: dejavu
+	requires: fontconfig
+	requires: gcc_syslibs
+	requires: haiku
+	requires: harfbuzz
+	requires: lib:libavcodec>=61
+	requires: lib:libavformat>=61
+	requires: lib:libavutil>=59
+	requires: lib:libicudata>=78
+	requires: lib:libicui18n>=78
+	requires: lib:libicuuc>=78
+	requires: lib:libsimdjson>=34
+	requires: lib:libswresample>=5
+	requires: lib:libtommath>=1.3
+	requires: libavif
+	requires: libfmt
+	requires: libjpeg_turbo
+	requires: libpng16_apng>=1.6.53
+	requires: libpsl
+	requires: libsdl3
+	requires: libwebp
+	requires: libxml2
+	requires: mimalloc
+	requires: noto_sans_cjk_sc
+	requires: openssl3
+	requires: sqlite
+	requires: woff2
+	requires: zlib
+	post-install script: boot/post-install/ladybird-fontconfig-cache.sh

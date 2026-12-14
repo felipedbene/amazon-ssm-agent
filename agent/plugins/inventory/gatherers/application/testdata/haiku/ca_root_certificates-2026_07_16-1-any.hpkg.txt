@@ -1,0 +1,18 @@
+package-attributes:
+	name: ca_root_certificates
+	summary: Bundle of CA root certificates
+	description: Certificate data from Mozilla.
+
+This is a bundle of X.509 certificates of public Certificate Authorities (CA). These were automatically extracted from Mozilla's root certificates file (certdata.txt). It contains the certificates in PEM format and therefore can be directly used with curl / libcurl / php_curl, or with an Apache+mod_ssl webserver for SSL client authentication.
+	vendor: Haiku Project
+	packager: Haiku Graviton <graviton@haiku-os.org>
+	architecture: any
+	version: 2026_07_16-1
+	copyright: 2008-2024 Mozilla
+	license: MPL v1.1
+	license: GNU GPL v2
+	license: GNU LGPL v2.1
+	URL: https://www.mozilla.org/en-US/about/governance/policies/security-group/certs/
+	source URL: pkg:/boot/home/haikuports/input-source-packages/ca_root_certificates_source_rigged-2026_07_16-1-arm64.hpkg
+	source URL: https://ports-mirror.haiku-os.org/ca_root_certificates-2026_07_16-1/ca_root_certificates_source_rigged-2026_07_16-1-arm64.hpkg
+	provides: ca_root_certificates = 2026_07_16 (compatible >= 0)

@@ -11,8 +11,8 @@
 // either express or implied. See the License for the specific language governing
 // permissions and limitations under the License.
 
-//go:build freebsd || linux || netbsd || openbsd
-// +build freebsd linux netbsd openbsd
+//go:build freebsd || linux || netbsd || openbsd || haiku
+// +build freebsd linux netbsd openbsd haiku
 
 // Package application contains application gatherer.
 package application
@@ -97,7 +97,7 @@ func fileExists(path string) bool {
 	return err == nil
 }
 
-func platformInfoProvider(log log.T) (name string, err error) {
+var platformInfoProvider = func(log log.T) (name string, err error) {
 	return platform.PlatformName(log)
 }
 
@@ -129,6 +129,11 @@ func collectPlatformDependentApplicationData(context context.T) (appData []model
 			return
 
 		}
+	}
+
+	// Haiku has no dpkg/rpm; its packages are hpkg files (dataProvider_hpkg.go).
+	if platformName == haikuPlatformName {
+		return collectHaikuApplicationData(log)
 	}
 
 	var noPackageManagerFound bool = true

@@ -1,0 +1,26 @@
+package-attributes:
+	name: openssh_debeos
+	summary: Secure Shell client and server (remote login program)
+	description: OpenSSH cross-built for Haiku/arm64 for the AWS Graviton port.
+Configured --without-openssl because no OpenSSL package exists for arm64, so
+only Ed25519 keys and OpenSSH's internal ciphers are supported. Statically
+linked against zlib; the only shared library dependencies are libroot,
+libnetwork and libbsd, all part of the base haiku package.
+	vendor: DeBeOS
+	packager: haiku-graviton port <felipe@localhost>
+	architecture: arm64
+	version: 10.4p1-1
+	copyright: 2005-2025 Tatu Ylonen et al.
+	license: OpenSSH
+	URL: https://www.openssh.com/
+	provides: openssh_debeos = 10.4p1
+	provides: cmd:scp = 10.4p1
+	provides: cmd:sftp = 10.4p1
+	provides: cmd:ssh = 10.4p1
+	provides: cmd:ssh_add = 10.4p1
+	provides: cmd:ssh_agent = 10.4p1
+	provides: cmd:ssh_keygen = 10.4p1
+	provides: cmd:ssh_keyscan = 10.4p1
+	provides: cmd:sshd = 10.4p1
+	requires: haiku
+	conflicts: openssh

@@ -1,0 +1,19 @@
+package-attributes:
+	name: bash
+	summary: The GNU Bourne Again Shell
+	description: Bash is an sh-compatible command language interpreter that executes commands read from the standard input or from a file. Bash also incorporates useful features from the Korn and C shells (ksh and csh).
+	vendor: DeBeOS
+	packager: DeBeOS <packages@debene.dev>
+	architecture: arm64
+	version: 5.3_bootstrap-1
+	copyright: 1987-2024 Free Software Foundation, Inc.
+	license: GNU GPL v3
+	URL: https://www.gnu.org/software/bash/
+	source URL: https://mirrors.dotsrc.org/ftp.gnu.org/gnu/bash/bash-5.3.tar.gz
+	source URL: https://ports-mirror.haiku-os.org/bash/bash-5.3.tar.gz
+	provides: bash = 5.3
+	provides: cmd:bash = 5.3
+	provides: cmd:bashbug = 5.3
+	provides: cmd:sh
+	requires: haiku
+	requires: lib:libncursesw>=6.6.0

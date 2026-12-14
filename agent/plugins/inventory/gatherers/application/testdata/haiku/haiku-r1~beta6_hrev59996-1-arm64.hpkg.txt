@@ -1,0 +1,59 @@
+package-attributes:
+	name: haiku
+	summary: The Haiku base system
+	description: The Haiku base system includes all system core software, like
+boot loader, kernel, the system libraries, servers, and applications.
+	vendor: Haiku Project
+	packager: The Haiku build system
+	flags:
+		system_package
+	architecture: arm64
+	version: r1~beta6_hrev59996-1
+	copyright: 2001-2026 Haiku, Inc. et al
+	license: MIT
+	license: GNU LGPL v2.1
+	provides: haiku = r1~beta6_hrev59996-1 (compatible >= r1~beta1)
+	provides: haiku_arm64 = r1~beta6_hrev59996-1 (compatible >= r1~beta1)
+	provides: haiku_rchromium_fixes = 1
+	provides: cmd:arp
+	provides: cmd:chop
+	provides: cmd:clear
+	provides: cmd:df
+	provides: cmd:ftpd
+	provides: cmd:hd
+	provides: cmd:hey
+	provides: cmd:login
+	provides: cmd:more
+	provides: cmd:passwd
+	provides: cmd:pidof
+	provides: cmd:ping
+	provides: cmd:prio
+	provides: cmd:ps
+	provides: cmd:renice
+	provides: cmd:resattr
+	provides: cmd:su
+	provides: cmd:telnet
+	provides: cmd:telnetd
+	provides: cmd:top
+	provides: cmd:traceroute
+	provides: cmd:trash
+	provides: cmd:unchop
+	provides: cmd:useradd
+	provides: cmd:watch
+	provides: cmd:xres
+	requires: noto>=2.7
+	requires: coreutils>=9.9
+	requires: cmd:sh
+	requires: lib:libgcc_s>=1
+	requires: lib:libstdc++>=6.0.32
+	requires: lib:libsupc++>=13.3.0_2026_03_29
+	requires: lib:libfreetype>=6.12.3
+	requires: lib:libicudata>=74.1
+	requires: lib:libicui18n>=74.1
+	requires: lib:libicuio>=74.1
+	requires: lib:libicuuc>=74.1
+	requires: lib:libncurses>=6.6.0
+	requires: lib:libssl
+	requires: lib:libcrypto
+	requires: lib:libz>=1.2.13
+	requires: lib:libzstd>=1
