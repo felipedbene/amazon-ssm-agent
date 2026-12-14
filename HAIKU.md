@@ -99,16 +99,24 @@ only run on Haiku.
 
 ## Moving to a new upstream tag
 
+The same recipe is in Haiku-Graviton's `graviton/go-arm64/ssm-agent/README.md`,
+"Rebasing onto a new upstream release".
+
 1. `git fetch upstream --tags` (upstream is `https://github.com/aws/amazon-ssm-agent`).
-2. `git checkout -b haiku/<new tag> <new tag>`, then
-   `git cherry-pick <upstream tag>..haiku/<upstream tag>`. Resolve the conflicts
-   one concern at a time. Files that are new upstream and have a `_unix.go`
-   build constraint may need `haiku` added; `GOOS=haiku go build ./...` lists them.
-3. Regenerate the version (above) with the new tag. That replaces the version
-   commit.
-4. Run the tests above, then tag `<new tag>-haiku.1` and push the branch and tag.
-5. In Haiku-Graviton, update `graviton/go-arm64/ssm-agent/SOURCE` (tag and
-   sha) and the version in `amazon_ssm_agent.PackageInfo`, then rebuild the hpkg.
+2. `git checkout -b haiku/<new tag> <new tag>`.
+3. Cherry-pick the port commits only: `git cherry-pick <old tag>..<version commit>^`
+   (for 3.3.3270.0: `3.3.3270.0..11c7fe3^`). Leave out the old version commit and
+   the `HAIKU.md` commit. Resolve the conflicts one concern at a time. Files that
+   are new upstream and have a `_unix.go` build constraint may need `haiku` added;
+   `GOOS=haiku go build ./...` lists them.
+4. Regenerate the version (above) with the new tag: keep only `VERSION` and
+   `agent/version/version.go`, commit as the version commit.
+5. `git checkout haiku/<old tag> -- HAIKU.md`, update it, commit.
+6. Run the tests above, then tag `<new tag>-haiku.1` (annotated) and push the
+   branch and tag.
+7. In Haiku-Graviton, update `graviton/go-arm64/ssm-agent/SOURCE` (tag and
+   sha) and the version in `amazon_ssm_agent.PackageInfo`, rebuild the hpkg, and
+   merge in the order in `graviton/ops/SOPs.md` 13.12 "Merge order".
 
 A fix on the current tag follows the same path. Commit on `haiku/<tag>`, tag
 the next `-haiku.<N+1>`, then bump `SOURCE` and the package revision in
