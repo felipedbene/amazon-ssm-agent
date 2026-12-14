@@ -28,7 +28,6 @@ import (
 	"github.com/aws/amazon-ssm-agent/agent/framework/processor/executer/iohandler"
 	"github.com/aws/amazon-ssm-agent/agent/jsonutil"
 	"github.com/aws/amazon-ssm-agent/agent/log"
-	"github.com/aws/amazon-ssm-agent/agent/platform"
 	"github.com/aws/amazon-ssm-agent/agent/plugins/pluginutil"
 	"github.com/aws/amazon-ssm-agent/agent/ssm/ssmparameterresolver"
 	"github.com/aws/amazon-ssm-agent/agent/task"
@@ -548,7 +547,7 @@ func evaluatePreconditions(
 				} else if strings.Compare(value[0].InitialArgumentValue, "platformType") == 0 || strings.Compare(value[1].InitialArgumentValue, "platformType") == 0 {
 					// keep original logic for platformType variable
 					// Platform type of OS on the instance
-					instancePlatformType := platform.PlatformType(log)
+					instancePlatformType := preconditionPlatformType(log)
 					log.Debugf("OS platform type of this instance = %s", instancePlatformType)
 
 					// Variable and value can be in any order, i.e. both "StringEquals": ["platformType", "Windows"]
