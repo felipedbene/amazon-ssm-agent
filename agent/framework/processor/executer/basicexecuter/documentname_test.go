@@ -43,7 +43,7 @@ type recordingFactory struct{ plugin runpluginutil.T }
 func (f recordingFactory) Create(context.T) (runpluginutil.T, error) { return f.plugin, nil }
 
 // pluginRunner must hand the document name to runpluginutil (#1260): on Haiku
-// the Linux-gated step of an AmazonCloudWatch-* document runs, the same step
+// the Linux-gated step of AmazonCloudWatch-ManageAgent runs, the same step
 // of any other document is skipped. Off Haiku both run. The Haiku half needs
 // the test binary on a DeBeOS box.
 func TestPluginRunnerPassesDocumentName(t *testing.T) {
@@ -53,8 +53,9 @@ func TestPluginRunnerPassesDocumentName(t *testing.T) {
 	linux := contracts.PreconditionArgument{InitialArgumentValue: "Linux", ResolvedArgumentValue: "Linux"}
 	platformType := contracts.PreconditionArgument{InitialArgumentValue: "platformType", ResolvedArgumentValue: "platformType"}
 	for doc, wantRun := range map[string]bool{
-		"AmazonCloudWatch-ManageAgent": true,
-		"AWS-RunShellScript":           runtime.GOOS != "haiku",
+		"AmazonCloudWatch-ManageAgent":                   true,
+		"AWS-RunShellScript":                             runtime.GOOS != "haiku",
+		"AmazonCloudWatch-NetworkFlowMonitorManageAgent": runtime.GOOS != "haiku",
 	} {
 		ran := false
 		runpluginutil.SSMPluginRegistry = runpluginutil.PluginRegistry{

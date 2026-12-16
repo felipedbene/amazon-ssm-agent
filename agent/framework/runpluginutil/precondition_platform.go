@@ -27,16 +27,18 @@ import (
 const haikuPreconditionPlatformType = "haiku"
 
 // linuxPreconditionPlatformType is the platformType that step preconditions
-// see on Haiku for the documents in linuxPreconditionDocumentPrefixes.
+// see on Haiku for the documents in linuxPreconditionDocuments.
 const linuxPreconditionPlatformType = "linux"
 
-// linuxPreconditionDocumentPrefixes are the documents whose Linux-gated steps
-// run on Haiku (Haiku-Graviton #1260). DeBeOS ships
+// linuxPreconditionDocuments are the documents whose Linux-gated steps run on
+// Haiku (Haiku-Graviton #1260), matched by exact name. DeBeOS ships
 // /opt/aws/amazon-cloudwatch-agent/bin/amazon-cloudwatch-agent-ctl, which runs
-// the Linux step of AmazonCloudWatch-ManageAgent as written. SSM reserves the
-// "Amazon" document name prefix (CreateDocument refuses it), so only
-// Amazon-owned documents can match.
-var linuxPreconditionDocumentPrefixes = []string{"AmazonCloudWatch-"}
+// the Linux step of AmazonCloudWatch-ManageAgent as written. Other
+// AmazonCloudWatch-* documents are deliberately not listed:
+// AmazonCloudWatch-NetworkFlowMonitorManageAgent's Linux step calls systemctl.
+// SSM reserves the "Amazon" document name prefix (CreateDocument refuses it),
+// so only the Amazon-owned document can match.
+var linuxPreconditionDocuments = []string{"AmazonCloudWatch-ManageAgent"}
 
 // preconditionGOOS is runtime.GOOS. It is a var so tests can exercise the
 // Haiku branch on any host.
@@ -56,8 +58,8 @@ var preconditionGOOS = runtime.GOOS
 // Success, so AWS-RunPatchBaseline shows green (skipped) instead of failing
 // until there is a Haiku patch path. Steps without preconditions still run.
 //
-// The exception is the documents in linuxPreconditionDocumentPrefixes: for
-// them the value is "linux", so their Linux steps run and their Windows and
+// The exception is the documents in linuxPreconditionDocuments: for them the
+// value is "linux", so their Linux steps run and their Windows and
 // MacOS steps are still skipped.
 func preconditionPlatformType(log log.T, documentName string) string {
 	if preconditionGOOS == "haiku" {
@@ -70,8 +72,8 @@ func preconditionPlatformType(log log.T, documentName string) string {
 }
 
 // isLinuxPreconditionDocument reports whether documentName, a bare name or a
-// document ARN, with or without a ":<version>" suffix, starts with one of
-// linuxPreconditionDocumentPrefixes. The match is case-sensitive.
+// document ARN, with or without a ":<version>" suffix, is one of
+// linuxPreconditionDocuments. The match is exact and case-sensitive.
 func isLinuxPreconditionDocument(documentName string) bool {
 	name := documentName
 	if strings.HasPrefix(name, "arn:") {
@@ -84,8 +86,8 @@ func isLinuxPreconditionDocument(documentName string) bool {
 	if i := strings.Index(name, ":"); i >= 0 {
 		name = name[:i]
 	}
-	for _, prefix := range linuxPreconditionDocumentPrefixes {
-		if strings.HasPrefix(name, prefix) && len(name) > len(prefix) {
+	for _, doc := range linuxPreconditionDocuments {
+		if name == doc {
 			return true
 		}
 	}

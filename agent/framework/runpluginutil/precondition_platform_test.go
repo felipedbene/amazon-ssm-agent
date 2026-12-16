@@ -63,11 +63,17 @@ func TestPreconditionPlatformType(t *testing.T) {
 
 func TestIsLinuxPreconditionDocument(t *testing.T) {
 	for name, want := range map[string]bool{
-		"AmazonCloudWatch-ManageAgent":                                         true,
-		"AmazonCloudWatch-ManageAgent:18":                                      true,
-		"AmazonCloudWatch-NetworkFlowMonitorManageAgent":                       true,
-		"arn:aws:ssm:us-east-2::document/AmazonCloudWatch-ManageAgent":         true,
-		"arn:aws:ssm:us-east-2::document/AmazonCloudWatch-ManageAgent:$LATEST": true,
+		"AmazonCloudWatch-ManageAgent":                                                   true,
+		"AmazonCloudWatch-ManageAgent:18":                                                true,
+		"AmazonCloudWatch-NetworkFlowMonitorManageAgent":                                 false,
+		"AmazonCloudWatch-MigrateCloudWatchAgent":                                        false,
+		"arn:aws:ssm:us-east-2::document/AmazonCloudWatch-NetworkFlowMonitorManageAgent": false,
+		"AmazonCloudWatch-NetworkFlowMonitorManageAgent:4":                               false,
+		"AmazonCloudWatch-ManageAgentX":                                                  false,
+		"AmazonCloudWatch-ManageAgen":                                                    false,
+		"xAmazonCloudWatch-ManageAgent":                                                  false,
+		"arn:aws:ssm:us-east-2::document/AmazonCloudWatch-ManageAgent":                   true,
+		"arn:aws:ssm:us-east-2::document/AmazonCloudWatch-ManageAgent:$LATEST":           true,
 		"":                     false,
 		"AmazonCloudWatch-":    false,
 		"AmazonCloudWatch-:18": false,
@@ -134,7 +140,7 @@ func TestEvaluatePreconditionsPlatformTypeOnHaiku(t *testing.T) {
 	}
 }
 
-// AmazonCloudWatch-* documents (#1260): Linux-gated steps run on Haiku, Windows
+// AmazonCloudWatch-ManageAgent (#1260): Linux-gated steps run on Haiku, Windows
 // and MacOS ones are still skipped.
 func TestEvaluatePreconditionsPlatformTypeOnHaikuForCloudWatchDocuments(t *testing.T) {
 	withPreconditionGOOS(t, "haiku")
@@ -258,8 +264,10 @@ func TestRunPluginsOnHaikuSkipsPlatformGatedSteps(t *testing.T) {
 		{"runShellScript", map[string][]contracts.PreconditionArgument{}, true},
 	}
 	// RunPlugins (no document name) and named documents that are not
-	// AmazonCloudWatch-*.
-	for _, doc := range []string{"", "EpoxyChronicleInstallationDocument", "AWS-RunPatchBaseline", "AmazonCloudWatchAgent"} {
+	// AmazonCloudWatch-ManageAgent, including the other AmazonCloudWatch-*
+	// documents.
+	for _, doc := range []string{"", "EpoxyChronicleInstallationDocument", "AWS-RunPatchBaseline", "AmazonCloudWatchAgent",
+		"AmazonCloudWatch-NetworkFlowMonitorManageAgent", "AmazonCloudWatch-MigrateCloudWatchAgent"} {
 		t.Run(doc, func(t *testing.T) { runPrecondSteps(t, doc, steps) })
 	}
 }
@@ -282,4 +290,5 @@ func TestRunPluginsOnHaikuRunsLinuxStepOfCloudWatchDocuments(t *testing.T) {
 	}
 	runPrecondSteps(t, "", steps)
 	runPrecondSteps(t, "AWS-RunShellScript", steps)
+	runPrecondSteps(t, "AmazonCloudWatch-NetworkFlowMonitorManageAgent", steps)
 }
