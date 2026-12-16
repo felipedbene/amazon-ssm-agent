@@ -30,8 +30,8 @@ This file is the one addition.
 | gather AWS:Application from installed hpkg packages | [#1165](https://github.com/felipedbene/Haiku-Graviton/issues/1165), [#1166](https://github.com/felipedbene/Haiku-Graviton/issues/1166) |
 | check step preconditions as platformType "haiku" | [#1170](https://github.com/felipedbene/Haiku-Graviton/issues/1170), [#1171](https://github.com/felipedbene/Haiku-Graviton/issues/1171) |
 | version: set the agent version to 3.3.3270.0 | [#1177](https://github.com/felipedbene/Haiku-Graviton/issues/1177) |
-| run the Linux steps of AmazonCloudWatch-* documents | [#1260](https://github.com/felipedbene/Haiku-Graviton/issues/1260) |
-| run the Linux steps of AmazonCloudWatch-ManageAgent only | [#1260](https://github.com/felipedbene/Haiku-Graviton/issues/1260) |
+| run the Linux steps of AmazonCloudWatch-* documents (superseded: its prefix rule is narrowed by the next commit) | [#1260](https://github.com/felipedbene/Haiku-Graviton/issues/1260) |
+| run the Linux steps of AmazonCloudWatch-ManageAgent only (narrows the previous commit to the exact document name; this is the rule in effect) | [#1260](https://github.com/felipedbene/Haiku-Graviton/issues/1260) |
 
 The tree before the version commit is byte-identical to upstream `3.3.3270.0`
 plus the patch Haiku-Graviton shipped up to `amazon_ssm_agent-3.3.3270.0-8`.
@@ -114,7 +114,7 @@ The same recipe is in Haiku-Graviton's `graviton/go-arm64/ssm-agent/README.md`,
 2. `git checkout -b haiku/<new tag> <new tag>`.
 3. Cherry-pick the port commits only: `git cherry-pick <old tag>..<version commit>^`
    (for 3.3.3270.0: `3.3.3270.0..11c7fe3^`), then the port fixes that came after
-   the version commit, in order (for 3.3.3270.0: `9848dcf` and `3785350`, #1260). Leave out the
+   the version commit, in order (for 3.3.3270.0: `9848dcf` then `3785350`, #1260; `3785350` narrows `9848dcf` to `AmazonCloudWatch-ManageAgent`, so pick both, never `9848dcf` alone). Leave out the
    old version commit and the `HAIKU.md` commits. Resolve the conflicts one concern at a time. Files that
    are new upstream and have a `_unix.go` build constraint may need `haiku` added;
    `GOOS=haiku go build ./...` lists them.
