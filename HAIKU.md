@@ -30,6 +30,7 @@ This file is the one addition.
 | gather AWS:Application from installed hpkg packages | [#1165](https://github.com/felipedbene/Haiku-Graviton/issues/1165), [#1166](https://github.com/felipedbene/Haiku-Graviton/issues/1166) |
 | check step preconditions as platformType "haiku" | [#1170](https://github.com/felipedbene/Haiku-Graviton/issues/1170), [#1171](https://github.com/felipedbene/Haiku-Graviton/issues/1171) |
 | version: set the agent version to 3.3.3270.0 | [#1177](https://github.com/felipedbene/Haiku-Graviton/issues/1177) |
+| run the Linux steps of AmazonCloudWatch-* documents | [#1260](https://github.com/felipedbene/Haiku-Graviton/issues/1260) |
 
 The tree before the version commit is byte-identical to upstream `3.3.3270.0`
 plus the patch Haiku-Graviton shipped up to `amazon_ssm_agent-3.3.3270.0-8`.
@@ -86,16 +87,22 @@ On the Linux cross-host, with the toolchain on PATH:
 
 ```sh
 GOFLAGS=-mod=vendor go test ./agent/plugins/inventory/gatherers/application/ \
-    ./agent/framework/runpluginutil/ ./agent/session/controlchannel/ ./agent/platform/
+    ./agent/framework/runpluginutil/ ./agent/session/controlchannel/ ./agent/platform/ \
+    ./agent/framework/processor/executer/basicexecuter/ \
+    ./agent/framework/processor/executer/outofproc/worker/
 GOOS=haiku GOARCH=arm64 GOFLAGS=-mod=vendor go vet \
-    ./agent/plugins/inventory/gatherers/application/ ./agent/framework/runpluginutil/
+    ./agent/plugins/inventory/gatherers/application/ ./agent/framework/runpluginutil/ \
+    ./agent/framework/processor/executer/basicexecuter/ \
+    ./agent/framework/processor/executer/outofproc/worker/
 ```
 
 On a DeBeOS box, build the test binaries on the cross-host with
 `GOOS=haiku GOARCH=arm64 go test -c` and run them there. The application package
 needs its `testdata/` copied next to the binary. The live tests
 (`TestCollectHaikuApplicationDataLive`, `TestPreconditionPlatformTypeOnThisHost`)
-only run on Haiku.
+only run on Haiku. `TestPluginRunnerPassesDocumentName` (basicexecuter and the
+document worker) checks on Haiku that the executers hand the document name to
+the precondition check; off Haiku it cannot tell the difference.
 
 ## Moving to a new upstream tag
 
@@ -105,8 +112,9 @@ The same recipe is in Haiku-Graviton's `graviton/go-arm64/ssm-agent/README.md`,
 1. `git fetch upstream --tags` (upstream is `https://github.com/aws/amazon-ssm-agent`).
 2. `git checkout -b haiku/<new tag> <new tag>`.
 3. Cherry-pick the port commits only: `git cherry-pick <old tag>..<version commit>^`
-   (for 3.3.3270.0: `3.3.3270.0..11c7fe3^`). Leave out the old version commit and
-   the `HAIKU.md` commit. Resolve the conflicts one concern at a time. Files that
+   (for 3.3.3270.0: `3.3.3270.0..11c7fe3^`), then the port fixes that came after
+   the version commit, in order (for 3.3.3270.0: `9848dcf`, #1260). Leave out the
+   old version commit and the `HAIKU.md` commits. Resolve the conflicts one concern at a time. Files that
    are new upstream and have a `_unix.go` build constraint may need `haiku` added;
    `GOOS=haiku go build ./...` lists them.
 4. Regenerate the version (above) with the new tag: keep only `VERSION` and
