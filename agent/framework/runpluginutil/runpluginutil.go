@@ -103,6 +103,22 @@ func RunPlugins(
 	resChan chan contracts.PluginResult,
 	cancelFlag task.CancelFlag,
 ) (pluginOutputs map[string]*contracts.PluginResult) {
+	return RunPluginsForDocument(context, "", plugins, ioConfig, upstreamServiceName, registry, resChan, cancelFlag)
+}
+
+// RunPluginsForDocument is RunPlugins for the steps of the document
+// documentName. The name only changes how platformType preconditions are
+// evaluated on Haiku (see preconditionPlatformType).
+func RunPluginsForDocument(
+	context context.T,
+	documentName string,
+	plugins []contracts.PluginState,
+	ioConfig contracts.IOConfiguration,
+	upstreamServiceName contracts.UpstreamServiceName,
+	registry PluginRegistry,
+	resChan chan contracts.PluginResult,
+	cancelFlag task.CancelFlag,
+) (pluginOutputs map[string]*contracts.PluginResult) {
 
 	pluginOutputs = make(map[string]*contracts.PluginResult)
 
@@ -195,6 +211,7 @@ func RunPlugins(
 
 		operation, logMessage := getStepExecutionOperation(
 			log,
+			documentName,
 			pluginName,
 			pluginID,
 			isKnown,
@@ -419,6 +436,7 @@ func GetPropertyName(rawPluginInput interface{}) (propertyName string, err error
 // Checks plugin compatibility and step precondition and returns if it should be executed, skipped or failed
 func getStepExecutionOperation(
 	log log.T,
+	documentName string,
 	pluginName string,
 	pluginId string,
 	isKnown bool,
@@ -486,7 +504,7 @@ func getStepExecutionOperation(
 		} else {
 			log.Debugf("Cross-platform Precondition is present, precondition = %v", preconditions)
 
-			isAllowed, unrecognizedPreconditionList := evaluatePreconditions(log, preconditions)
+			isAllowed, unrecognizedPreconditionList := evaluatePreconditions(log, documentName, preconditions)
 
 			if isAllowed && !isKnown {
 				return failStep, fmt.Sprintf(
@@ -518,6 +536,7 @@ func getStepExecutionOperation(
 // Evaluate precondition and return precondition result and unrecognized preconditions (if any)
 func evaluatePreconditions(
 	log log.T,
+	documentName string,
 	preconditions map[string][]contracts.PreconditionArgument,
 ) (bool, []string) {
 
@@ -547,7 +566,7 @@ func evaluatePreconditions(
 				} else if strings.Compare(value[0].InitialArgumentValue, "platformType") == 0 || strings.Compare(value[1].InitialArgumentValue, "platformType") == 0 {
 					// keep original logic for platformType variable
 					// Platform type of OS on the instance
-					instancePlatformType := preconditionPlatformType(log)
+					instancePlatformType := preconditionPlatformType(log, documentName)
 					log.Debugf("OS platform type of this instance = %s", instancePlatformType)
 
 					// Variable and value can be in any order, i.e. both "StringEquals": ["platformType", "Windows"]
